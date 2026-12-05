@@ -570,9 +570,13 @@
         </div>
         <!-- 終了時表示（12/4 23:59以降に自動表示） -->
         <div id="mid-cta-closed" class="hidden">
-          <div class="inline-flex items-center justify-center bg-stone-100 border border-stone-300 text-stone-500 font-bold text-base sm:text-lg px-8 py-3.5 rounded-full cursor-not-allowed select-none shadow-sm">
+          <div data-course-hide class="inline-flex items-center justify-center bg-stone-100 border border-stone-300 text-stone-500 font-bold text-base sm:text-lg px-8 py-3.5 rounded-full cursor-not-allowed select-none shadow-sm">
             <span>体験セミナーの募集は終了いたしました</span>
           </div>
+          <a href="https://mother2nd.pages.dev/yutai/" data-course-link data-course-show class="hidden inline-flex items-center justify-center gap-2 bg-[#B98232] hover:bg-[#9F6E28] text-white font-bold text-base sm:text-lg px-9 py-4 rounded-full shadow-lg shadow-[#B98232]/30 transition duration-200 w-full sm:w-auto">
+            <span>第2期講座のお申込みはこちら</span>
+            <i class="fa-solid fa-chevron-right text-xs"></i>
+          </a>
         </div>
       </div>
     </div>
@@ -770,8 +774,15 @@
               </p>
               <p class="text-xs sm:text-sm text-[#3D4141] leading-relaxed">
                 たくさんのご応募・お申し込みをいただき、誠にありがとうございました。<br />
-                3ヶ月講座「母-Mother」第2期の募集は、12月18日(金) 〜 12月24日(木) を予定しています。
+                <span data-course-hide>3ヶ月講座「母-Mother」第2期の募集は、12月18日(金) 〜 12月24日(木) を予定しています。</span>
+                <span data-course-show class="hidden">体験セミナーにご参加いただいた方へ、3ヶ月講座「母-Mother」第2期のご案内をご用意しています。</span>
               </p>
+              <div data-course-show class="hidden mt-5">
+                <a href="https://mother2nd.pages.dev/yutai/" data-course-link class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#B98232] hover:bg-[#9F6E28] text-white font-bold text-[13px] min-[360px]:text-[15px] min-[390px]:text-base sm:text-lg px-3 min-[360px]:px-5 sm:px-8 py-3.5 rounded-full whitespace-nowrap shadow-md shadow-[#B98232]/25 transition duration-200">
+                  <span>第2期講座のお申込みはこちら</span>
+                  <i class="fa-solid fa-chevron-right text-xs hidden min-[360px]:inline-block"></i>
+                </a>
+              </div>
             </div>
           </div>
         </div>
@@ -822,6 +833,13 @@
     const startDate = new Date("2026-11-27T00:00:00+09:00").getTime();
     const endDate = new Date("2026-12-04T23:59:59.999+09:00").getTime();
 
+    // ===== 第2期講座（体験セミナー参加者用 優待LP）への案内 =====
+    // この期間は、受付終了の表示に「第2期講座のお申込みはこちら」ボタンを出します
+    const COURSE_URL = "https://mother2nd.pages.dev/yutai/";
+    const courseStart = new Date("2026-12-05T22:00:00+09:00").getTime();
+    const courseEnd = new Date("2026-12-24T23:59:59.999+09:00").getTime();
+    function isCourseOpen(now) { return now >= courseStart && now <= courseEnd; }
+
     // 申し込みリンクの設定
     (function () {
       const links = document.querySelectorAll("[data-apply-link]");
@@ -852,8 +870,20 @@
         const now = new Date().getTime();
         const isClosed = FORCE_CLOSED || (now > endDate);
 
-        // 募集終了後は追従ボタンを非表示化
-        if (isClosed) {
+        // 第2期講座の案内期間：追従ボタンを②LPへのボタンに切り替え
+        if (isClosed && isCourseOpen(now)) {
+          const a = floatingCta.querySelector("a");
+          const label = floatingCta.querySelector("a span");
+          if (a && a.getAttribute("href") !== COURSE_URL) {
+            a.setAttribute("href", COURSE_URL);
+            a.removeAttribute("target");
+            a.classList.remove("bg-[#008080]", "hover:bg-[#006B6B]", "shadow-[#008080]/30");
+            a.classList.add("bg-[#B98232]", "hover:bg-[#9F6E28]", "shadow-[#B98232]/30");
+          }
+          if (label) label.textContent = "第2期講座のお申込みはこちら";
+          floatingCta.style.display = "";
+        } else if (isClosed) {
+          // 募集終了後は追従ボタンを非表示化
           floatingCta.classList.add("translate-y-full", "opacity-0", "pointer-events-none");
           floatingCta.classList.remove("translate-y-0", "opacity-100");
           floatingCta.style.display = "none";
@@ -932,9 +962,16 @@
           if (bannerPeriodEl) {
             bannerPeriodEl.textContent = "【受付終了】";
           }
-          if (wrapperEl) {
-            wrapperEl.innerHTML = '<span class="bg-white/90 px-3 py-1 rounded-md text-[#006B6B] text-xs font-medium">体験セミナーの募集は終了いたしました</span>';
+          const courseOpen = isCourseOpen(now);
+          const mode = courseOpen ? "course" : "closed";
+          if (wrapperEl && wrapperEl.dataset.mode !== mode) {
+            wrapperEl.dataset.mode = mode;
+            wrapperEl.innerHTML = courseOpen
+              ? '<a href="' + COURSE_URL + '" class="inline-flex items-center gap-1.5 bg-[#B98232] hover:bg-[#9F6E28] text-white px-3.5 py-1 rounded-full text-xs font-bold shadow-sm whitespace-nowrap">第2期講座のお申込みはこちら <i class="fa-solid fa-chevron-right text-[10px]"></i></a>'
+              : '<span class="bg-white/90 px-3 py-1 rounded-md text-[#006B6B] text-xs font-medium">体験セミナーの募集は終了いたしました</span>';
           }
+          document.querySelectorAll("[data-course-show]").forEach(function (el) { el.classList.toggle("hidden", !courseOpen); });
+          document.querySelectorAll("[data-course-hide]").forEach(function (el) { el.classList.toggle("hidden", courseOpen); });
           setCallToActionState(true);
           if (window.__updateFloatingCta) {
             window.__updateFloatingCta();
