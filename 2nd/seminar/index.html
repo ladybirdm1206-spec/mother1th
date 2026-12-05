@@ -2,6 +2,16 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
+  <script>
+    // 12/5 22:00〜12/24 23:59 は、このページを開くと第2期講座の申込みLP（優待）へ自動で移動
+    (function () {
+      var now = Date.now();
+      if (now >= new Date("2026-12-05T22:00:00+09:00").getTime() &&
+          now <= new Date("2026-12-24T23:59:59.999+09:00").getTime()) {
+        location.replace("https://mother2nd.pages.dev/yutai/");
+      }
+    })();
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>【体験セミナー】不登校を、笑いながら越えていく。｜ひら先生</title>
   <script src="https://cdn.tailwindcss.com"></script>
