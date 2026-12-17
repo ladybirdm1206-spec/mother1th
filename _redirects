@@ -1,7 +1,8 @@
 # 一番上のURLは「今募集中のページ」へ移動（募集が変わったらここを書き換える）
 /  /2nd/seminar/  302
-/2nd/  /2nd/seminar/  302
-/2nd  /2nd/seminar/  302
+# 第2期 一般申込みLP（①）への入口
+/2nd/  https://mother2nd.pages.dev/  302
+/2nd  https://mother2nd.pages.dev/  302
 
 # 以前のURL → 新しいURL
 /seminar  /2nd/seminar/  301
