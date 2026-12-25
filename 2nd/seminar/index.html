@@ -3,11 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <script>
-    // 12/5 22:00〜12/24 23:59 は、このページを開くと第2期講座の申込みLP（優待）へ自動で移動
+    // 12/5 22:00以降は、このページを開くと第2期講座のLP（優待）へ自動で移動（講座の受付終了後も、講座の「受付終了」表示を見せる）
     (function () {
       var now = Date.now();
-      if (now >= new Date("2026-12-05T22:00:00+09:00").getTime() &&
-          now <= new Date("2026-12-24T23:59:59.999+09:00").getTime()) {
+      if (now >= new Date("2026-12-05T22:00:00+09:00").getTime()) {
         location.replace("https://mother2nd.pages.dev/yutai/");
       }
     })();
